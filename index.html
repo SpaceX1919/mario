@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Platform Bros</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700&display=swap');
+
+  :root {
+    --mario-red: #e52521;
+    --mario-blue: #049cd8;
+    --mario-yellow: #fbd000;
+    --mario-green: #43b047;
+    --mario-brown: #8b4513;
+    --sky-blue: #5c94fc;
+    --cloud-white: #fffaf0;
+    --dark-bg: #1a1a2e;
+    --gold: #FFD700;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Press Start 2P', monospace;
+    background: var(--dark-bg);
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ===== MAIN MENU ===== */
+  #mainMenu {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #5c94fc 0%, #5c94fc 60%, #43b047 60%, #228b22 100%);
+    z-index: 100;
+  }
+
+  .menu-clouds {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 60%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .cloud {
+    position: absolute;
+    background: white;
+    border-radius: 50px;
+    opacity: 0.9;
+    animation: cloudFloat linear infinite;
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+  }
+  .cloud::before { width: 60%; height: 150%; top: -75%; left: 10%; }
+  .cloud::after { width: 40%; height: 120%; top: -60%; right: 15%; }
+
+  @keyframes cloudFloat {
+    from { transform: translateX(-200px); }
+    to { transform: translateX(calc(100vw + 200px)); }
+  }
+
+  .menu-ground {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 40%;
+    background: repeating-linear-gradient(
+      90deg,
+      #43b047 0px, #43b047 32px,
+      #228b22 32px, #228b22 64px
+    );
+  }
+
+  .menu-pipes {
+    position: absolute;
+    bottom: 40%;
+    display: flex;
+    gap: 120px;
+    left: 10%;
+  }
+
+  .pipe {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .pipe-head {
+    width: 50px;
+    height: 20px;
+    background: #3cb34a;
+    border: 3px solid #226b2a;
+    border-radius: 4px 4px 0 0;
+    position: relative;
+  }
+
+  .pipe-body {
+    width: 40px;
+    height: 60px;
+    background: #3cb34a;
+    border: 3px solid #226b2a;
+    border-top: none;
+  }
+
+  .game-title {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .game-title h1 {
+    font-size: clamp(18px, 4vw, 36px);
+    color: var(--mario-yellow);
+    text-shadow:
+      4px 4px 0 var(--mario-red),
+      -2px -2px 0 #8b0000,
+      6px 6px 0 rgba(0,0,0,0.5);
+    letter-spacing: 4px;
+    animation: titlePulse 2s ease-in-out infinite;
+    line-height: 1.6;
+  }
+
+  .game-title .subtitle {
+    font-size: clamp(8px, 1.5vw, 14px);
+    color: white;
+    text-shadow: 2px 2px 0 #000;
+    margin-top: 10px;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes titlePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .menu-panel {
+    position: relative;
+    z-index: 10;
+    background: rgba(0,0,0,0.8);
+    border: 4px solid var(--mario-yellow);
+    border-radius: 12px;
+    padding: 30px 40px;
+    box-shadow: 0 0 30px rgba(251,208,0,0.4), inset 0 0 20px rgba(0,0,0,0.5);
+  }
+
+  .menu-panel h2 {
+    font-size: clamp(10px, 1.8vw, 16px);
+    color: var(--mario-yellow);
+    text-align: center;
+    margin-bottom: 24px;
+    text-shadow: 2px 2px 0 #000;
+  }
+
+  .level-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .level-btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(8px, 1.4vw, 12px);
+    padding: 14px 30px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    width: 280px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .level-btn::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.4s;
+  }
+
+  .level-btn:hover::after { left: 100%; }
+
+  .level-btn:active { transform: scale(0.95); }
+
+  .btn-1 {
+    background: linear-gradient(135deg, var(--mario-green), #2d7a32);
+    color: white;
+    text-shadow: 2px 2px 0 #0a3d0e;
+    box-shadow: 0 6px 0 #1a4d1e, 0 8px 10px rgba(0,0,0,0.4);
+  }
+  .btn-1:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #1a4d1e, 0 12px 15px rgba(0,0,0,0.4); }
+
+  .btn-2 {
+    background: linear-gradient(135deg, var(--mario-blue), #0270a1);
+    color: white;
+    text-shadow: 2px 2px 0 #013d5a;
+    box-shadow: 0 6px 0 #024d70, 0 8px 10px rgba(0,0,0,0.4);
+  }
+  .btn-2:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #024d70, 0 12px 15px rgba(0,0,0,0.4); }
+
+  .btn-3 {
+    background: linear-gradient(135deg, var(--mario-red), #9c1c18);
+    color: white;
+    text-shadow: 2px 2px 0 #5c0e0b;
+    box-shadow: 0 6px 0 #6b1310, 0 8px 10px rgba(0,0,0,0.4);
+  }
+  .btn-3:hover { transform: translateY(-2px); box-shadow: 0 8px 0 #6b1310, 0 12px 15px rgba(0,0,0,0.4); }
+
+  .menu-music-btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    background: transparent;
+    border: 2px solid rgba(255,255,255,0.5);
+    color: rgba(255,255,255,0.7);
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 16px;
+  }
+
+  .menu-music-btn:hover { border-color: var(--mario-yellow); color: var(--mario-yellow); }
+
+  /* ===== GAME CANVAS AREA ===== */
+  #gameArea {
+    display: none;
+    position: absolute;
+    inset: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #hud {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50px;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 30px;
+    z-index: 50;
+    border-bottom: 3px solid var(--mario-yellow);
+  }
+
+  .hud-item {
+    font-size: 10px;
+    color: var(--mario-yellow);
+    text-shadow: 1px 1px 0 #000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hp-bar {
+    width: 120px;
+    height: 14px;
+    background: #333;
+    border: 2px solid var(--mario-yellow);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .hp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--mario-green), #7fff00);
+    transition: width 0.3s;
+    border-radius: 2px;
+  }
+
+  #gameCanvas {
+    margin-top: 50px;
+    image-rendering: pixelated;
+    border: 4px solid var(--mario-yellow);
+    box-shadow: 0 0 40px rgba(251,208,0,0.3);
+  }
+
+  /* ===== OVERLAY MESSAGES ===== */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    background: rgba(0,0,0,0.75);
+    display: none;
+  }
+
+  .overlay-box {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border: 4px solid var(--mario-yellow);
+    border-radius: 16px;
+    padding: 40px 60px;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(251,208,0,0.5);
+  }
+
+  .overlay-box h2 {
+    font-size: clamp(16px, 3vw, 28px);
+    margin-bottom: 20px;
+    text-shadow: 3px 3px 0 #000;
+  }
+
+  .overlay-box .win { color: var(--mario-yellow); }
+  .overlay-box .lose { color: var(--mario-red); }
+
+  .overlay-box p {
+    font-size: 10px;
+    color: #ccc;
+    margin-bottom: 24px;
+  }
+
+  .overlay-btn {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    background: var(--mario-yellow);
+    color: #000;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 6px;
+    box-shadow: 0 4px 0 #8b6914;
+    transition: all 0.15s;
+  }
+  .overlay-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #8b6914; }
+
+  .stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle 2s infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.4); }
+  }
+
+  /* Level indicator */
+  .level-indicator {
+    position: absolute;
+    top: 60px;
+    left: 20px;
+    font-size: 9px;
+    color: rgba(255,255,255,0.6);
+    z-index: 49;
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars background -->
+<div class="stars" id="starsBg"></div>
+
+<!-- MAIN MENU -->
+<div id="mainMenu">
+  <div class="menu-clouds" id="menuClouds"></div>
+  <div class="menu-ground"></div>
+  <div class="menu-pipes">
+    <div class="pipe"><div class="pipe-head"></div><div class="pipe-body"></div></div>
+    <div class="pipe"><div class="pipe-head"></div><div class="pipe-body"></div></div>
+    <div class="pipe"><div class="pipe-head"></div><div class="pipe-body"></div></div>
+  </div>
+
+  <div class="game-title">
+    <h1>🍄 SUPER<br>PLATFORM<br>BROS 🌟</h1>
+    <p class="subtitle">กด START เพื่อเริ่มเล่น!</p>
+  </div>
+
+  <div class="menu-panel">
+    <h2>⭐ เลือกด่าน ⭐</h2>
+    <div class="level-buttons">
+      <button class="level-btn btn-1" onclick="startGame(1)">🌿 ด่านที่ 1 - ทุ่งหญ้า</button>
+      <button class="level-btn btn-2" onclick="startGame(2)">🌊 ด่านที่ 2 - ถ้ำน้ำ</button>
+      <button class="level-btn btn-3" onclick="startGame(3)">🔥 ด่านที่ 3 - ปราสาทไฟ</button>
+    </div>
+    <div style="text-align:center">
+      <button class="menu-music-btn" onclick="toggleMenuMusic()" id="menuMusicBtn">🎵 เพลง: เปิด</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME AREA -->
+<div id="gameArea">
+  <div id="hud">
+    <div class="hud-item">❤️ <div class="hp-bar"><div class="hp-fill" id="hpFill" style="width:100%"></div></div></div>
+    <div class="hud-item">⭐ คะแนน: <span id="scoreDisplay">0</span></div>
+    <div class="hud-item">👾 มอนสเตอร์: <span id="monsterDisplay">0</span></div>
+    <div class="hud-item" style="margin-left:auto">
+      <button onclick="backToMenu()" style="font-family:'Press Start 2P',monospace;font-size:8px;background:var(--mario-red);color:white;border:none;padding:6px 12px;border-radius:4px;cursor:pointer">🏠 เมนู</button>
+    </div>
+  </div>
+  <canvas id="gameCanvas"></canvas>
+</div>
+
+<!-- WIN OVERLAY -->
+<div class="overlay" id="winOverlay">
+  <div class="overlay-box">
+    <h2 class="win">🎉 YOU WIN! 🎉</h2>
+    <p>คุณเอาชนะทุกมอนสเตอร์แล้ว!</p>
+    <button class="overlay-btn" onclick="backToMenu()">🏠 เมนูหลัก</button>
+    <button class="overlay-btn" id="nextLvlBtn" onclick="nextLevel()" style="background:#43b047;color:white;">➡️ ด่านถัดไป</button>
+  </div>
+</div>
+
+<!-- LOSE OVERLAY -->
+<div class="overlay" id="loseOverlay">
+  <div class="overlay-box">
+    <h2 class="lose">💀 GAME OVER 💀</h2>
+    <p>พลังชีวิตหมดแล้ว ลองใหม่อีกครั้ง!</p>
+    <button class="overlay-btn" onclick="restartLevel()">🔄 เล่นใหม่</button>
+    <button class="overlay-btn" onclick="backToMenu()" style="background:#888;color:white;">🏠 เมนู</button>
+  </div>
+</div>
+
+<script>
+// ==================== AUDIO ENGINE ====================
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+let musicPlaying = false;
+let menuMusicOn = true;
+let musicNodes = [];
+
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function stopAllMusic() {
+  musicNodes.forEach(n => { try { n.stop(); } catch(e){} });
+  musicNodes = [];
+  musicPlaying = false;
+}
+
+// Simple chiptune music using oscillators
+function playMarioTheme() {
+  ensureAudio();
+  stopAllMusic();
+  musicPlaying = true;
+
+  const notes = [
+    // Mario theme simplified
+    [659,0.1],[659,0.2],[0,0.1],[659,0.2],[0,0.1],[523,0.2],[659,0.2],[784,0.4],[392,0.4],
+    [523,0.3],[0,0.1],[392,0.3],[0,0.1],[330,0.3],[0,0.1],[440,0.2],[494,0.2],[466,0.1],[440,0.2],
+    [392,0.15],[659,0.15],[784,0.15],[880,0.2],[698,0.15],[784,0.1],[659,0.2],
+    [523,0.15],[587,0.15],[494,0.3],
+    [523,0.3],[0,0.1],[392,0.3],[0,0.1],[330,0.3],[0,0.1],[440,0.2],[494,0.2],[466,0.1],[440,0.2],
+    [392,0.15],[659,0.15],[784,0.15],[880,0.2],[698,0.15],[784,0.1],[659,0.2],
+    [523,0.15],[587,0.15],[494,0.3],
+  ];
+
+  function scheduleLoop(startTime) {
+    let t = startTime;
+    notes.forEach(([freq, dur]) => {
+      if (freq > 0) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = 'square';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.9);
+        osc.start(t);
+        osc.stop(t + dur);
+        musicNodes.push(osc);
+      }
+      t += dur;
+    });
+    // Loop
+    const loopTimeout = setTimeout(() => {
+      if (musicPlaying) scheduleLoop(audioCtx.currentTime);
+    }, (t - startTime) * 1000);
+    musicNodes.push({ stop: () => clearTimeout(loopTimeout) });
+  }
+
+  scheduleLoop(audioCtx.currentTime);
+}
+
+function playCastleTheme() {
+  ensureAudio();
+  stopAllMusic();
+  musicPlaying = true;
+
+  const notes = [
+    [220,0.2],[233,0.2],[245,0.2],[220,0.15],[174,0.15],[196,0.2],[220,0.4],
+    [220,0.2],[246,0.2],[261,0.2],[277,0.2],[294,0.4],[294,0.2],
+    [261,0.2],[277,0.15],[261,0.15],[246,0.15],[261,0.15],[220,0.2],[196,0.15],[174,0.4],
+  ];
+
+  function scheduleLoop(startTime) {
+    let t = startTime;
+    notes.forEach(([freq, dur]) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.type = 'sawtooth';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.06, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.85);
+      osc.start(t);
+      osc.stop(t + dur);
+      musicNodes.push(osc);
+      t += dur;
+    });
+    const loopTimeout = setTimeout(() => {
+      if (musicPlaying) scheduleLoop(audioCtx.currentTime);
+    }, (t - startTime) * 1000);
+    musicNodes.push({ stop: () => clearTimeout(loopTimeout) });
+  }
+  scheduleLoop(audioCtx.currentTime);
+}
+
+function playUndergroundTheme() {
+  ensureAudio();
+  stopAllMusic();
+  musicPlaying = true;
+
+  const notes = [
+    [311,0.1],[311,0.2],[311,0.1],[247,0.2],[311,0.2],[370,0.4],[185,0.4],
+    [277,0.3],[0,0.1],[233,0.3],[0,0.1],[220,0.3],[207,0.15],[220,0.2],
+    [233,0.15],[220,0.2],[196,0.15],[220,0.15],[196,0.15],[175,0.15],[196,0.2],
+    [233,0.2],[196,0.15],[233,0.2],[277,0.4],
+  ];
+
+  function scheduleLoop(startTime) {
+    let t = startTime;
+    notes.forEach(([freq, dur]) => {
+      if (freq > 0) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.07, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur * 0.88);
+        osc.start(t);
+        osc.stop(t + dur);
+        musicNodes.push(osc);
+      }
+      t += dur;
+    });
+    const loopTimeout = setTimeout(() => {
+      if (musicPlaying) scheduleLoop(audioCtx.currentTime);
+    }, (t - startTime) * 1000);
+    musicNodes.push({ stop: () => clearTimeout(loopTimeout) });
+  }
+  scheduleLoop(audioCtx.currentTime);
+}
+
+function playSFX(type) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  const now = audioCtx.currentTime;
+  if (type === 'jump') {
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(400, now);
+    osc.frequency.linearRampToValueAtTime(800, now + 0.1);
+    gain.gain.setValueAtTime(0.1, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    osc.start(now); osc.stop(now + 0.15);
+  } else if (type === 'hit') {
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(200, now);
+    osc.frequency.linearRampToValueAtTime(80, now + 0.15);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    osc.start(now); osc.stop(now + 0.15);
+  } else if (type === 'item') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(523, now);
+    osc.frequency.setValueAtTime(659, now + 0.05);
+    osc.frequency.setValueAtTime(784, now + 0.1);
+    gain.gain.setValueAtTime(0.1, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    osc.start(now); osc.stop(now + 0.2);
+  } else if (type === 'die') {
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(600, now);
+    osc.frequency.linearRampToValueAtTime(100, now + 0.5);
+    gain.gain.setValueAtTime(0.15, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+    osc.start(now); osc.stop(now + 0.5);
+  } else if (type === 'win') {
+    [523,659,784,1047].forEach((freq,i) => {
+      const o2 = audioCtx.createOscillator();
+      const g2 = audioCtx.createGain();
+      o2.connect(g2); g2.connect(audioCtx.destination);
+      o2.type = 'square';
+      o2.frequency.value = freq;
+      g2.gain.setValueAtTime(0.08, now + i*0.1);
+      g2.gain.exponentialRampToValueAtTime(0.001, now + i*0.1 + 0.15);
+      o2.start(now + i*0.1); o2.stop(now + i*0.1 + 0.2);
+    });
+  }
+}
+
+// ==================== STARS BACKGROUND ====================
+const starsBg = document.getElementById('starsBg');
+for (let i = 0; i < 80; i++) {
+  const star = document.createElement('div');
+  star.className = 'star';
+  const size = Math.random() * 3 + 1;
+  star.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;
+  starsBg.appendChild(star);
+}
+
+// ==================== MENU CLOUDS ====================
+const menuClouds = document.getElementById('menuClouds');
+for (let i = 0; i < 5; i++) {
+  const cloud = document.createElement('div');
+  cloud.className = 'cloud';
+  const w = 80 + Math.random() * 120;
+  cloud.style.cssText = `width:${w}px;height:${w*0.4}px;top:${5+Math.random()*40}%;animation-duration:${15+Math.random()*20}s;animation-delay:${Math.random()*-30}s`;
+  menuClouds.appendChild(cloud);
+}
+
+// ==================== GAME ENGINE ====================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const W = 800, H = 400;
+canvas.width = W;
+canvas.height = H;
+
+// Responsive canvas
+function resizeCanvas() {
+  const scale = Math.min((window.innerWidth - 40) / W, (window.innerHeight - 100) / H);
+  canvas.style.width = (W * scale) + 'px';
+  canvas.style.height = (H * scale) + 'px';
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+let currentLevel = 1;
+let gameState = null;
+let animFrame = null;
+
+// ==================== LEVEL CONFIGS ====================
+const LEVELS = {
+  1: {
+    name: 'ทุ่งหญ้า',
+    bgColors: ['#5c94fc', '#5c94fc', '#43b047'],
+    groundColor: '#43b047',
+    platformColor: '#8b6914',
+    platformBorder: '#5c4a00',
+    music: 'mario',
+    floors: [
+      {x:0, y:340, w:900, h:60},     // main floor (scrollable)
+    ],
+    platforms: [
+      {x:150, y:270, w:80, h:20},
+      {x:300, y:220, w:80, h:20},
+      {x:450, y:270, w:80, h:20},
+      {x:600, y:200, w:100, h:20},
+      {x:750, y:250, w:80, h:20},
+      {x:900, y:280, w:100, h:20},
+      {x:1100, y:220, w:80, h:20},
+    ],
+    monsters: [
+      {x:400, y:310, type:'goomba'},
+      {x:600, y:310, type:'goomba'},
+      {x:850, y:310, type:'goomba'},
+      {x:1050, y:310, type:'goomba'},
+      {x:1200, y:310, type:'goomba'},
+      {x:620, y:170, type:'goomba'},
+    ],
+    items: [
+      {x:160, y:240, type:'mushroom'},
+      {x:310, y:190, type:'mushroom'},
+      {x:760, y:220, type:'star'},
+      {x:1110, y:190, type:'mushroom'},
+    ],
+    worldW: 1400,
+  },
+  2: {
+    name: 'ถ้ำน้ำ',
+    bgColors: ['#1a3a5c', '#1a3a5c', '#0d2030'],
+    groundColor: '#2a5a8a',
+    platformColor: '#1a6b5a',
+    platformBorder: '#0d4038',
+    music: 'underground',
+    floors: [
+      {x:0, y:340, w:200, h:60},
+      {x:300, y:340, w:200, h:60},
+      {x:600, y:340, w:300, h:60},
+      {x:1000, y:340, w:400, h:60},
+    ],
+    platforms: [
+      {x:100, y:280, w:80, h:20},
+      {x:230, y:240, w:80, h:20},
+      {x:380, y:280, w:80, h:20},
+      {x:500, y:230, w:80, h:20},
+      {x:640, y:270, w:100, h:20},
+      {x:800, y:220, w:80, h:20},
+      {x:950, y:270, w:80, h:20},
+      {x:1100, y:230, w:100, h:20},
+      {x:1250, y:270, w:100, h:20},
+    ],
+    monsters: [
+      {x:350, y:310, type:'koopa'},
+      {x:680, y:310, type:'koopa'},
+      {x:900, y:310, type:'koopa'},
+      {x:1150, y:310, type:'koopa'},
+      {x:1300, y:310, type:'koopa'},
+      {x:510, y:200, type:'koopa'},
+    ],
+    items: [
+      {x:240, y:210, type:'mushroom'},
+      {x:510, y:200, type:'star'},
+      {x:810, y:190, type:'mushroom'},
+      {x:1110, y:200, type:'mushroom'},
+    ],
+    worldW: 1500,
+  },
+  3: {
+    name: 'ปราสาทไฟ',
+    bgColors: ['#1a0a00', '#3d0d00', '#1a0a00'],
+    groundColor: '#4a1a00',
+    platformColor: '#6b1313',
+    platformBorder: '#3d0a0a',
+    music: 'castle',
+    floors: [
+      {x:0, y:340, w:900, h:60},
+      {x:1000, y:340, w:600, h:60},
+    ],
+    platforms: [
+      {x:120, y:270, w:80, h:20},
+      {x:280, y:230, w:80, h:20},
+      {x:430, y:270, w:80, h:20},
+      {x:580, y:210, w:100, h:20},
+      {x:740, y:260, w:80, h:20},
+      {x:900, y:300, w:50, h:20},
+      {x:980, y:250, w:80, h:20},
+      {x:1100, y:200, w:80, h:20},
+      {x:1250, y:240, w:80, h:20},
+      {x:1380, y:200, w:80, h:20},
+    ],
+    monsters: [
+      {x:300, y:310, type:'bowser'},
+      {x:500, y:310, type:'goomba'},
+      {x:700, y:310, type:'bowser'},
+      {x:900, y:310, type:'koopa'},
+      {x:1100, y:310, type:'bowser'},
+      {x:1300, y:310, type:'goomba'},
+      {x:1450, y:310, type:'bowser'},
+      {x:590, y:180, type:'koopa'},
+    ],
+    items: [
+      {x:130, y:240, type:'star'},
+      {x:290, y:200, type:'mushroom'},
+      {x:590, y:180, type:'star'},
+      {x:1110, y:170, type:'star'},
+    ],
+    worldW: 1600,
+  }
+};
+
+const PLAYER = { w:28, h:36, speed:4, jumpPower:12 };
+const GRAVITY = 0.5;
+const MAX_HP = 100;
+
+// Monster configs
+const MONSTER_CONFIG = {
+  goomba: { w:32, h:32, speed:1.5, damage:15, hp:1, color:'#8b4513', eyeColor:'#000', name:'กูมบ้า' },
+  koopa:  { w:32, h:40, speed:2.0, damage:20, hp:2, color:'#3cb34a', eyeColor:'#000', shellColor:'#a0522d', name:'คูปป้า' },
+  bowser: { w:48, h:52, speed:1.2, damage:30, hp:3, color:'#228b22', eyeColor:'#ff0000', shellColor:'#8b6914', name:'บาวเซอร์' },
+};
+
+let state = {};
+let keys = {};
+
+document.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  e.preventDefault();
+});
+document.addEventListener('keyup', e => { keys[e.code] = false; });
+
+function startGame(level) {
+  currentLevel = level;
+  ensureAudio();
+  const lc = LEVELS[level];
+  if (lc.music === 'mario') playMarioTheme();
+  else if (lc.music === 'underground') playUndergroundTheme();
+  else if (lc.music === 'castle') playCastleTheme();
+
+  document.getElementById('mainMenu').style.display = 'none';
+  document.getElementById('gameArea').style.display = 'flex';
+  document.getElementById('winOverlay').style.display = 'none';
+  document.getElementById('loseOverlay').style.display = 'none';
+
+  document.getElementById('nextLvlBtn').style.display = currentLevel < 3 ? '' : 'none';
+
+  initLevel(level);
+}
+
+function initLevel(level) {
+  const lc = LEVELS[level];
+  state = {
+    player: {
+      x: 80, y: 280,
+      vx: 0, vy: 0,
+      onGround: false,
+      hp: MAX_HP,
+      invincible: 0,
+      facing: 1,
+    },
+    camera: { x: 0 },
+    score: 0,
+    monsters: lc.monsters.map(m => ({
+      ...m,
+      vx: -MONSTER_CONFIG[m.type].speed,
+      hp: MONSTER_CONFIG[m.type].hp,
+      alive: true,
+      animT: Math.random() * Math.PI * 2,
+    })),
+    items: lc.items.map(i => ({ ...i, collected: false, animT: Math.random() * Math.PI * 2 })),
+    particles: [],
+    monsterCount: lc.monsters.length,
+    monstersKilled: 0,
+    gameOver: false,
+    won: false,
+  };
+  updateHUD();
+  if (animFrame) cancelAnimationFrame(animFrame);
+  gameLoop();
+}
+
+function updateHUD() {
+  const pct = (state.player.hp / MAX_HP * 100);
+  document.getElementById('hpFill').style.width = pct + '%';
+  document.getElementById('hpFill').style.background = pct > 50 ? 'linear-gradient(90deg,#43b047,#7fff00)' : pct > 25 ? 'linear-gradient(90deg,#fbd000,#ff8c00)' : 'linear-gradient(90deg,#e52521,#ff0000)';
+  document.getElementById('scoreDisplay').textContent = state.score;
+  document.getElementById('monsterDisplay').textContent = `${state.monstersKilled}/${state.monsterCount}`;
+}
+
+function gameLoop() {
+  update();
+  draw();
+  if (!state.gameOver && !state.won) {
+    animFrame = requestAnimationFrame(gameLoop);
+  }
+}
+
+function update() {
+  const lc = LEVELS[currentLevel];
+  const p = state.player;
+
+  // Controls
+  if (keys['ArrowLeft'] || keys['KeyA']) { p.vx = -PLAYER.speed; p.facing = -1; }
+  else if (keys['ArrowRight'] || keys['KeyD']) { p.vx = PLAYER.speed; p.facing = 1; }
+  else { p.vx *= 0.8; }
+
+  if ((keys['ArrowUp'] || keys['KeyW'] || keys['Space']) && p.onGround) {
+    p.vy = -PLAYER.jumpPower;
+    p.onGround = false;
+    playSFX('jump');
+  }
+
+  // Gravity
+  p.vy += GRAVITY;
+  p.x += p.vx;
+  p.y += p.vy;
+
+  // Clamp world
+  p.x = Math.max(0, Math.min(lc.worldW - PLAYER.w, p.x));
+
+  p.onGround = false;
+
+  // Floor collision
+  [...lc.floors, ...lc.platforms].forEach(plat => {
+    if (p.x + PLAYER.w > plat.x && p.x < plat.x + plat.w &&
+        p.y + PLAYER.h > plat.y && p.y + PLAYER.h < plat.y + plat.h + 15 && p.vy >= 0) {
+      p.y = plat.y - PLAYER.h;
+      p.vy = 0;
+      p.onGround = true;
+    }
+  });
+
+  // Die by falling
+  if (p.y > H + 50) {
+    p.hp = 0;
+    triggerGameOver();
+    return;
+  }
+
+  // Camera
+  state.camera.x = Math.max(0, Math.min(lc.worldW - W, p.x - W * 0.35));
+
+  // Monsters
+  state.monsters.forEach(m => {
+    if (!m.alive) return;
+    const mc = MONSTER_CONFIG[m.type];
+    m.animT += 0.08;
+
+    m.x += m.vx;
+
+    // Bounce on floor/walls
+    const onAnyFloor = [...lc.floors].some(f => m.x + mc.w > f.x && m.x < f.x + f.w &&
+      Math.abs((m.y + mc.h) - f.y) < 5);
+    if (m.x <= 0 || m.x >= lc.worldW - mc.w) m.vx *= -1;
+
+    // Platform bounce
+    lc.floors.forEach(plat => {
+      if (m.x + mc.w > plat.x && m.x < plat.x + plat.w &&
+          m.y + mc.h > plat.y && m.y + mc.h < plat.y + plat.h + 10) {
+        m.y = plat.y - mc.h;
+      }
+    });
+
+    // Monster-player collision
+    const overlapX = p.x + PLAYER.w > m.x + 4 && p.x < m.x + mc.w - 4;
+    const overlapY = p.y + PLAYER.h > m.y + 4 && p.y < m.y + mc.h - 4;
+    if (overlapX && overlapY) {
+      const playerFeet = p.y + PLAYER.h;
+      const monsterTop = m.y + 6;
+      const stomped = p.vy > 0 && playerFeet <= monsterTop + 22 && playerFeet >= monsterTop - 12;
+      if (stomped) {
+        m.hp--;
+        p.vy = -9;
+        p.onGround = false;
+        playSFX('hit');
+        if (m.hp <= 0) {
+          m.alive = false;
+          state.monstersKilled++;
+          state.score += mc.hp === 1 ? 100 : mc.hp === 2 ? 200 : 500;
+          spawnParticles(m.x + mc.w/2, m.y + mc.h/2, '#FFD700', 10);
+        } else {
+          spawnParticles(m.x + mc.w/2, m.y, '#ff6600', 5);
+        }
+        updateHUD();
+      } else if (p.invincible <= 0) {
+        p.hp -= mc.damage;
+        p.invincible = 90;
+        p.vx = p.x < m.x ? -6 : 6;
+        p.vy = -5;
+        playSFX('hit');
+        spawnParticles(p.x + PLAYER.w/2, p.y + PLAYER.h/2, '#e52521', 6);
+        updateHUD();
+        if (p.hp <= 0) { triggerGameOver(); return; }
+      }
+    }
+  });
+
+  // Items
+  state.items.forEach(item => {
+    if (item.collected) return;
+    item.animT += 0.05;
+    if (p.x + PLAYER.w > item.x && p.x < item.x + 20 &&
+        p.y + PLAYER.h > item.y && p.y < item.y + 20) {
+      item.collected = true;
+      playSFX('item');
+      if (item.type === 'mushroom') {
+        p.hp = Math.min(MAX_HP, p.hp + 25);
+        state.score += 100;
+        spawnParticles(item.x + 10, item.y + 10, '#e52521', 8);
+      } else {
+        p.hp = Math.min(MAX_HP, p.hp + 50);
+        state.score += 300;
+        spawnParticles(item.x + 10, item.y + 10, '#FFD700', 12);
+      }
+      updateHUD();
+    }
+  });
+
+  // Invincibility
+  if (p.invincible > 0) p.invincible--;
+
+  // Particles
+  state.particles = state.particles.filter(pt => pt.life > 0);
+  state.particles.forEach(pt => {
+    pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.2; pt.life--;
+  });
+
+  // Win condition: all monsters dead
+  if (state.monstersKilled >= state.monsterCount) {
+    triggerWin();
+  }
+}
+
+function spawnParticles(x, y, color, count) {
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count;
+    state.particles.push({
+      x, y,
+      vx: Math.cos(angle) * (2 + Math.random() * 3),
+      vy: Math.sin(angle) * (2 + Math.random() * 3) - 2,
+      color, life: 30 + Math.random() * 20,
+      size: 4 + Math.random() * 4,
+    });
+  }
+}
+
+function draw() {
+  const lc = LEVELS[currentLevel];
+  const cx = state.camera.x;
+
+  // Background gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  lc.bgColors.forEach((c, i) => grad.addColorStop(i * 0.5, c));
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Draw decorative BG elements based on level
+  drawBgDecor(lc, cx);
+
+  // Platforms
+  [...lc.floors, ...lc.platforms].forEach(plat => {
+    const px = plat.x - cx;
+    if (px + plat.w < -10 || px > W + 10) return;
+    // Main body
+    ctx.fillStyle = lc.platformColor;
+    ctx.fillRect(px, plat.y, plat.w, plat.h);
+    // Top highlight
+    ctx.fillStyle = lc.platformBorder;
+    ctx.fillRect(px, plat.y, plat.w, 4);
+    // Pixel blocks on ground
+    if (plat.h > 30) {
+      ctx.fillStyle = lc.platformBorder;
+      for (let bx = px; bx < px + plat.w; bx += 32) {
+        ctx.fillRect(bx, plat.y, 1, plat.h);
+        ctx.fillRect(bx, plat.y, 32, 1);
+      }
+    }
+  });
+
+  // Items
+  state.items.forEach(item => {
+    if (item.collected) return;
+    const ix = item.x - cx;
+    const bob = Math.sin(item.animT) * 3;
+    drawItem(ix, item.y + bob, item.type);
+  });
+
+  // Monsters
+  state.monsters.forEach(m => {
+    if (!m.alive) return;
+    const mx = m.x - cx;
+    if (mx + 60 < -10 || mx > W + 10) return;
+    drawMonster(mx, m.y, m.type, m.animT, m.vx < 0 ? -1 : 1);
+  });
+
+  // Player
+  drawPlayer(state.player.x - cx, state.player.y, state.player);
+
+  // Particles
+  state.particles.forEach(pt => {
+    ctx.globalAlpha = pt.life / 50;
+    ctx.fillStyle = pt.color;
+    ctx.fillRect(pt.x - cx, pt.y, pt.size, pt.size);
+  });
+  ctx.globalAlpha = 1;
+
+  // Monster HP indicators
+  state.monsters.forEach(m => {
+    if (!m.alive) return;
+    const mx = m.x - cx;
+    const mc = MONSTER_CONFIG[m.type];
+    if (mc.hp > 1) {
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.fillRect(mx, m.y - 10, mc.w, 6);
+      ctx.fillStyle = '#e52521';
+      ctx.fillRect(mx, m.y - 10, mc.w * (m.hp / mc.hp), 6);
+    }
+  });
+}
+
+function drawBgDecor(lc, cx) {
+  if (currentLevel === 1) {
+    // Clouds
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    [[100,60,80],[300,40,60],[550,70,100],[750,50,70],[1000,65,90],[1200,55,75]].forEach(([x,y,w]) => {
+      const bx = (x - cx * 0.3) % (lc.worldW + 200) - 100;
+      drawCloud(bx, y, w);
+    });
+    // Hills
+    ctx.fillStyle = '#33a340';
+    [[200,340,80],[500,340,60],[800,340,90],[1100,340,70]].forEach(([x,y,r]) => {
+      const bx = x - cx * 0.7;
+      ctx.beginPath();
+      ctx.arc(bx, y, r, Math.PI, 0);
+      ctx.fill();
+    });
+  } else if (currentLevel === 2) {
+    // Bubbles
+    ctx.strokeStyle = 'rgba(100,180,255,0.3)';
+    ctx.lineWidth = 2;
+    [[80,100,20],[200,200,15],[450,80,25],[700,150,18],[950,200,22],[1200,100,16]].forEach(([x,y,r]) => {
+      const bx = x - cx * 0.2;
+      ctx.beginPath();
+      ctx.arc(bx, y, r, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    // Stalactites
+    ctx.fillStyle = '#1a4a6a';
+    for (let i = 0; i < 15; i++) {
+      const sx = i * 110 - cx * 0.5;
+      const sh = 30 + Math.sin(i * 2.5) * 20;
+      ctx.beginPath();
+      ctx.moveTo(sx, 0);
+      ctx.lineTo(sx + 20, sh);
+      ctx.lineTo(sx + 40, 0);
+      ctx.fill();
+    }
+  } else if (currentLevel === 3) {
+    // Lava glow
+    const lavaGrad = ctx.createLinearGradient(0, H - 50, 0, H);
+    lavaGrad.addColorStop(0, 'rgba(255,60,0,0.3)');
+    lavaGrad.addColorStop(1, 'rgba(255,100,0,0.6)');
+    ctx.fillStyle = lavaGrad;
+    ctx.fillRect(0, H - 50, W, 50);
+    // Fire particles on ground
+    for (let i = 0; i < 10; i++) {
+      const fx = (i * 90 - cx * 0.8) % W;
+      const fh = 20 + Math.sin(Date.now() / 200 + i) * 15;
+      ctx.fillStyle = `rgba(255,${60 + i * 10},0,0.6)`;
+      ctx.beginPath();
+      ctx.moveTo(fx, H);
+      ctx.quadraticCurveTo(fx + 10, H - fh, fx + 20, H);
+      ctx.fill();
+    }
+    // Chains
+    ctx.strokeStyle = '#4a4a4a';
+    ctx.lineWidth = 3;
+    [150, 350, 600, 900, 1150, 1400].forEach(cx2 => {
+      const x = cx2 - cx;
+      for (let cy = 0; cy < 80; cy += 12) {
+        ctx.beginPath();
+        ctx.arc(x, cy + 6, 5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    });
+  }
+}
+
+function drawCloud(x, y, w) {
+  ctx.beginPath();
+  ctx.ellipse(x + w*0.5, y, w*0.5, w*0.25, 0, 0, Math.PI * 2);
+  ctx.ellipse(x + w*0.25, y + 5, w*0.3, w*0.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(x + w*0.75, y + 5, w*0.3, w*0.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawPlayer(x, y, p) {
+  const flip = p.facing === -1;
+  ctx.save();
+  if (flip) { ctx.translate(x + PLAYER.w, y); ctx.scale(-1, 1); x = 0; y = 0; }
+  else { ctx.translate(x, y); x = 0; y = 0; }
+
+  const inv = p.invincible > 0 && Math.floor(p.invincible / 4) % 2 === 0;
+  if (inv) { ctx.globalAlpha = 0.5; }
+
+  // Hat
+  ctx.fillStyle = '#e52521';
+  ctx.fillRect(2, 0, 24, 10);
+  ctx.fillRect(0, 7, 28, 5);
+
+  // Face
+  ctx.fillStyle = '#ffd97d';
+  ctx.fillRect(4, 12, 20, 14);
+
+  // Eyes
+  ctx.fillStyle = '#000';
+  ctx.fillRect(8, 14, 4, 4);
+  ctx.fillRect(16, 14, 4, 4);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(9, 14, 2, 2);
+  ctx.fillRect(17, 14, 2, 2);
+
+  // Mustache
+  ctx.fillStyle = '#5c3317';
+  ctx.fillRect(6, 20, 16, 4);
+  ctx.fillRect(4, 22, 4, 2);
+  ctx.fillRect(20, 22, 4, 2);
+
+  // Body (blue overalls)
+  ctx.fillStyle = '#0455a4';
+  ctx.fillRect(2, 26, 24, 8);
+  ctx.fillStyle = '#e52521';
+  ctx.fillRect(4, 24, 20, 4);
+
+  // Legs
+  ctx.fillStyle = '#0455a4';
+  ctx.fillRect(2, 34, 10, 2);
+  ctx.fillRect(16, 34, 10, 2);
+  ctx.fillStyle = '#5c3317';
+  ctx.fillRect(2, 33, 10, 3);
+  ctx.fillRect(16, 33, 10, 3);
+
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+function drawMonster(x, y, type, t, dir) {
+  ctx.save();
+  const mc = MONSTER_CONFIG[type];
+  if (dir === 1) { ctx.translate(x + mc.w, y); ctx.scale(-1, 1); }
+  else { ctx.translate(x, y); }
+
+  const bob = Math.sin(t) * 2;
+
+  if (type === 'goomba') {
+    // Body
+    ctx.fillStyle = '#8b4513';
+    ctx.beginPath();
+    ctx.ellipse(16, 18 + bob, 14, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Feet
+    ctx.fillStyle = '#4a1a00';
+    ctx.ellipse(8, 29 + bob, 8, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.ellipse(24, 29 + bob, 8, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Eyes
+    ctx.fillStyle = 'white';
+    ctx.fillRect(5, 10 + bob, 8, 8);
+    ctx.fillRect(19, 10 + bob, 8, 8);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(7, 12 + bob, 4, 4);
+    ctx.fillRect(21, 12 + bob, 4, 4);
+    // Eyebrows (angry)
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(5, 9 + bob); ctx.lineTo(13, 11 + bob); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(27, 9 + bob); ctx.lineTo(19, 11 + bob); ctx.stroke();
+
+  } else if (type === 'koopa') {
+    // Shell
+    ctx.fillStyle = '#3cb34a';
+    ctx.beginPath();
+    ctx.ellipse(16, 24 + bob, 14, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#a0522d';
+    ctx.beginPath();
+    ctx.ellipse(16, 24 + bob, 10, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Shell pattern
+    ctx.strokeStyle = '#7a3a10';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(16, 11 + bob); ctx.lineTo(16, 37 + bob); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(6, 24 + bob); ctx.lineTo(26, 24 + bob); ctx.stroke();
+    // Head
+    ctx.fillStyle = '#3cb34a';
+    ctx.beginPath();
+    ctx.ellipse(16, 6 + bob, 10, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Eyes
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(8, 2 + bob, 6, 6);
+    ctx.fillRect(18, 2 + bob, 6, 6);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(10, 3 + bob, 3, 3);
+    ctx.fillRect(20, 3 + bob, 3, 3);
+    // Feet
+    ctx.fillStyle = '#7a4800';
+    ctx.fillRect(4, 36 + bob, 10, 6);
+    ctx.fillRect(18, 36 + bob, 10, 6);
+
+  } else if (type === 'bowser') {
+    // Big shell body
+    ctx.fillStyle = '#228b22';
+    ctx.beginPath();
+    ctx.ellipse(24, 28 + bob, 22, 26, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#8b6914';
+    ctx.beginPath();
+    ctx.ellipse(24, 28 + bob, 15, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Spikes on shell
+    ctx.fillStyle = '#c8a030';
+    [-10, 0, 10].forEach(ox => {
+      ctx.beginPath();
+      ctx.moveTo(24 + ox - 4, 10 + bob);
+      ctx.lineTo(24 + ox, 2 + bob);
+      ctx.lineTo(24 + ox + 4, 10 + bob);
+      ctx.fill();
+    });
+    // Head
+    ctx.fillStyle = '#228b22';
+    ctx.beginPath();
+    ctx.ellipse(24, 6 + bob, 16, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Crown
+    ctx.fillStyle = '#FFD700';
+    ctx.fillRect(10, -2 + bob, 28, 6);
+    ctx.fillRect(10, -8 + bob, 4, 8);
+    ctx.fillRect(22, -10 + bob, 4, 10);
+    ctx.fillRect(34, -8 + bob, 4, 8);
+    // Eyes
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(12, 0 + bob, 8, 8);
+    ctx.fillRect(28, 0 + bob, 8, 8);
+    ctx.fillStyle = '#ff0000';
+    ctx.fillRect(14, 1 + bob, 5, 5);
+    ctx.fillRect(30, 1 + bob, 5, 5);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(15, 2 + bob, 3, 3);
+    ctx.fillRect(31, 2 + bob, 3, 3);
+    // Teeth
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(14, 12 + bob, 6, 4);
+    ctx.fillRect(28, 12 + bob, 6, 4);
+    // Arms
+    ctx.fillStyle = '#228b22';
+    ctx.fillRect(0, 18 + bob, 8, 16);
+    ctx.fillRect(40, 18 + bob, 8, 16);
+    // Feet
+    ctx.fillStyle = '#1a4a1a';
+    ctx.fillRect(4, 48 + bob, 14, 6);
+    ctx.fillRect(30, 48 + bob, 14, 6);
+  }
+
+  ctx.restore();
+}
+
+function drawItem(x, y, type) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (type === 'mushroom') {
+    // Stem
+    ctx.fillStyle = '#ffd97d';
+    ctx.fillRect(5, 10, 10, 10);
+    // Cap
+    ctx.fillStyle = '#e52521';
+    ctx.beginPath();
+    ctx.arc(10, 10, 10, Math.PI, 0);
+    ctx.fill();
+    // Spots
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(6, 7, 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(14, 6, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(10, 3, 1.5, 0, Math.PI * 2); ctx.fill();
+    // Eyes
+    ctx.fillStyle = '#000';
+    ctx.fillRect(6, 12, 3, 3);
+    ctx.fillRect(11, 12, 3, 3);
+  } else if (type === 'star') {
+    ctx.fillStyle = '#FFD700';
+    ctx.shadowColor = '#FFD700';
+    ctx.shadowBlur = 10;
+    drawStar(ctx, 10, 10, 5, 10, 5);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(7, 7, 2, 2);
+  }
+  ctx.restore();
+}
+
+function drawStar(ctx, cx, cy, r1, r2, points) {
+  ctx.beginPath();
+  for (let i = 0; i < points * 2; i++) {
+    const r = i % 2 === 0 ? r2 : r1;
+    const angle = (i * Math.PI) / points - Math.PI / 2;
+    if (i === 0) ctx.moveTo(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r);
+    else ctx.lineTo(cx + Math.cos(angle) * r, cy + Math.sin(angle) * r);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+// Monster click-to-kill (jump on them)
+canvas.addEventListener('click', e => {
+  // Handled by collision in update
+});
+
+// ==================== PLAYER ATTACKS MONSTERS ====================
+// In update, add attack by pressing Z or clicking
+document.addEventListener('keydown', e => {
+  if (e.code === 'KeyZ' || e.code === 'KeyX') {
+    attack();
+  }
+});
+
+canvas.addEventListener('click', e => {
+  attack();
+});
+
+function attack() {
+  if (!state || state.gameOver || state.won) return;
+  ensureAudio();
+  const p = state.player;
+  const cx = state.camera.x;
+
+  state.monsters.forEach(m => {
+    if (!m.alive) return;
+    const mc = MONSTER_CONFIG[m.type];
+    const dist = Math.abs((m.x + mc.w/2) - (p.x + PLAYER.w/2));
+    const distY = Math.abs((m.y + mc.h/2) - (p.y + PLAYER.h/2));
+    if (dist < 50 && distY < 60) {
+      m.hp--;
+      if (m.hp <= 0) {
+        m.alive = false;
+        state.monstersKilled++;
+        state.score += mc.hp === 1 ? 100 : mc.hp === 2 ? 200 : 500;
+        spawnParticles(m.x + mc.w/2, m.y + mc.h/2, '#FFD700', 10);
+        updateHUD();
+      } else {
+        spawnParticles(m.x + mc.w/2, m.y, '#ff6600', 5);
+      }
+      playSFX('hit');
+    }
+  });
+}
+
+function triggerWin() {
+  state.won = true;
+  stopAllMusic();
+  playSFX('win');
+  document.getElementById('winOverlay').style.display = 'flex';
+  cancelAnimationFrame(animFrame);
+}
+
+function triggerGameOver() {
+  state.gameOver = true;
+  stopAllMusic();
+  playSFX('die');
+  setTimeout(() => {
+    document.getElementById('loseOverlay').style.display = 'flex';
+  }, 500);
+  cancelAnimationFrame(animFrame);
+}
+
+function backToMenu() {
+  stopAllMusic();
+  cancelAnimationFrame(animFrame);
+  document.getElementById('gameArea').style.display = 'none';
+  document.getElementById('winOverlay').style.display = 'none';
+  document.getElementById('loseOverlay').style.display = 'none';
+  document.getElementById('mainMenu').style.display = 'flex';
+  if (menuMusicOn) {
+    setTimeout(playMarioTheme, 100);
+  }
+}
+
+function restartLevel() {
+  document.getElementById('loseOverlay').style.display = 'none';
+  startGame(currentLevel);
+}
+
+function nextLevel() {
+  if (currentLevel < 3) {
+    document.getElementById('winOverlay').style.display = 'none';
+    startGame(currentLevel + 1);
+  } else {
+    backToMenu();
+  }
+}
+
+function toggleMenuMusic() {
+  ensureAudio();
+  menuMusicOn = !menuMusicOn;
+  document.getElementById('menuMusicBtn').textContent = menuMusicOn ? '🎵 เพลง: เปิด' : '🔇 เพลง: ปิด';
+  if (menuMusicOn) playMarioTheme();
+  else stopAllMusic();
+}
+
+// Start menu music on first interaction
+document.body.addEventListener('click', () => {
+  if (menuMusicOn && !musicPlaying && document.getElementById('mainMenu').style.display !== 'none') {
+    playMarioTheme();
+  }
+}, { once: true });
+</script>
+</body>
+</html>
